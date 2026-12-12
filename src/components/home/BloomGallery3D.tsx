@@ -379,12 +379,9 @@ export default function BloomGallery3D({
     scene.background = new THREE.Color('#fbf1ee');
     scene.fog = new THREE.Fog('#fbf0ed', 26, 58);
 
-    const camera = new THREE.PerspectiveCamera(
-      52,
-      container.clientWidth / Math.max(container.clientHeight, 1),
-      0.1,
-      120
-    );
+    const initialWidth = Math.max(container.clientWidth, 1);
+    const initialHeight = Math.max(container.clientHeight, 1);
+    const camera = new THREE.PerspectiveCamera(52, initialWidth / initialHeight, 0.1, 120);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -396,8 +393,6 @@ export default function BloomGallery3D({
       return undefined;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
@@ -671,11 +666,12 @@ export default function BloomGallery3D({
         st.lastPointerX = e.clientX;
         st.lastPointerY = e.clientY;
         const primary = Math.abs(dx) >= Math.abs(dy) ? dx : dy * 0.8;
-        st.targetAngle += primary * 0.0021;
+        const sensitivity = e.pointerType === 'touch' ? 0.0036 : 0.0021;
+        st.targetAngle += primary * sensitivity;
         return;
       }
 
-      if (st.pendingSelectSlot !== -1) return;
+      if (e.pointerType === 'touch' || st.pendingSelectSlot !== -1) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
       const inside =
@@ -710,6 +706,11 @@ export default function BloomGallery3D({
       updatePointerNdc(e.clientX, e.clientY);
       const hit = pickSlot();
       container.style.cursor = hit !== -1 ? 'pointer' : 'grab';
+
+      if (e.pointerType === 'touch') {
+        st.hoveredSlot = -1;
+        pointerNdc.set(-99, -99);
+      }
 
       if (st.dragDistance < 8 && hit !== -1) {
         const slot = slotRecords[hit];
@@ -753,13 +754,31 @@ export default function BloomGallery3D({
       }
     };
 
-    const onResize = () => {
-      const w = container.clientWidth;
+    const baseCamPos = new THREE.Vector3(R_CAM, 0.16, 0.0);
+    const baseLookAt = new THREE.Vector3(7.4, -0.06, -18.2);
+
+    const syncViewport = () => {
+      const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
-      camera.aspect = w / h;
+      const aspect = w / h;
+      const portraitBoost = aspect < 1 ? Math.min(1, 1 - aspect) : 0;
+
+      camera.aspect = aspect;
+      camera.fov = 52 + portraitBoost * 24;
       camera.updateProjectionMatrix();
+
+      // Nudge look-at slightly downward on portrait screens so framed pieces sit cleanly above the bottom copy.
+      baseLookAt.y = -0.06 - portraitBoost * 0.68;
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
       renderer.setSize(w, h);
     };
+
+    syncViewport();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncViewport) : null;
+    resizeObserver?.observe(container);
 
     const dom = renderer.domElement;
     container.style.cursor = 'grab';
@@ -770,10 +789,7 @@ export default function BloomGallery3D({
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     container.addEventListener('keydown', onKeyDown);
-    window.addEventListener('resize', onResize);
-
-    const baseCamPos = new THREE.Vector3(R_CAM, 0.16, 0.0);
-    const baseLookAt = new THREE.Vector3(7.4, -0.06, -18.2);
+    window.addEventListener('resize', syncViewport);
 
     const outerFocusPos = new THREE.Vector3(16.0, 0.42, -3.95);
     const outerFocusLook = new THREE.Vector3(20.2, 0.42, -4.95);
@@ -879,6 +895,7 @@ export default function BloomGallery3D({
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      resizeObserver?.disconnect();
       container.removeEventListener('wheel', onWheel);
       dom.removeEventListener('pointerdown', onPointerDown);
       dom.removeEventListener('pointerleave', onPointerLeave);
@@ -886,7 +903,7 @@ export default function BloomGallery3D({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       container.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', syncViewport);
 
       outerWallGeo.dispose();
       outerWallMat.dispose();

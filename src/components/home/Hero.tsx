@@ -49,18 +49,13 @@ export default function Hero({ items }: { items: GalleryItem[] }) {
   const [step, setStep] = useState<{ dir: -1 | 1; seq: number }>({ dir: 1, seq: 0 });
 
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 900px)');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const webgl = hasWebgl();
-    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    const update = () =>
-      setCapable(webgl && (!memory || memory >= 4) && wide.matches && !calm.matches);
+    const update = () => setCapable(webgl && !calm.matches);
 
     update();
-    wide.addEventListener('change', update);
     calm.addEventListener('change', update);
     return () => {
-      wide.removeEventListener('change', update);
       calm.removeEventListener('change', update);
     };
   }, []);
