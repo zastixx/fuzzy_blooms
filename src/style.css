@@ -1492,6 +1492,7 @@ summary:focus-visible {
 .site-header .header-inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 28px;
   width: 100%;
   max-width: 1360px;
@@ -7095,8 +7096,13 @@ h3[id] {
   }
 
   .site-header .header-inner {
+    justify-content: space-between;
     gap: 14px;
     padding: 0 24px;
+  }
+
+  .header-actions {
+    margin-left: auto;
   }
 
   .mobile-nav {
@@ -7649,18 +7655,129 @@ h3[id] {
     padding-right: 18px;
   }
 
-  .hero-stage-title {
-    font-size: clamp(2.5rem, 8.2vw, 4.4rem);
+  .hero {
+    flex-direction: column;
+    min-height: auto;
+    background: #241a1e;
+  }
+
+  .hero-stage-media {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 100%;
+    height: clamp(270px, 42svh, 360px);
+  }
+
+  .hero-stage-media::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 44px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(36, 26, 30, 0.45));
+  }
+
+  .hero-stage-shade,
+  .hero-stage-top {
+    display: none;
+  }
+
+  .hero-stage-inner {
+    padding: 0;
+    gap: 0;
+    pointer-events: auto;
+  }
+
+  .hero-stage-bottom {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 18px;
+    padding: 14px 20px 26px;
+    background: #241a1e;
+  }
+
+  .hero-stage-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 250, 247, 0.12);
+    text-align: left;
   }
 
   .hero-stage-active {
-    max-width: 100%;
-    padding: 13px 15px;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .hero-stage-active:hover {
+    background: transparent;
+    transform: none;
+  }
+
+  .hero-stage-active span {
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+  }
+
+  .hero-stage-active strong {
+    margin-top: 2px;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-stage-active small {
+    display: none;
   }
 
   .hero-stage-controls {
-    flex-wrap: wrap;
-    width: 100%;
+    width: auto;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .hero-stage-hint {
+    display: none;
+  }
+
+  .hero-stage-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .hero-stage-eyebrow {
+    margin-bottom: 8px;
+    font-size: 0.62rem;
+  }
+
+  .hero-stage-title {
+    font-size: clamp(2.1rem, 8.2vw, 3.2rem);
+    line-height: 0.96;
+    overflow-wrap: break-word;
+  }
+
+  .hero-stage-sub {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .hero-stage-actions {
+    margin-top: 18px;
+    gap: 12px 18px;
   }
 
   .collection-grid {
@@ -7815,6 +7932,7 @@ h3[id] {
 
 @media (max-width: 560px) {
   .site-header .header-inner {
+    min-height: 60px;
     padding: 0 16px;
     gap: 8px;
   }
@@ -7836,55 +7954,31 @@ h3[id] {
     display: none;
   }
 
-  .hero {
-    min-height: clamp(620px, 90svh, 780px);
+  .hero-stage-media {
+    height: clamp(250px, 40svh, 330px);
   }
 
-  .hero-stage-inner {
-    padding: 16px 16px 24px;
-    gap: 24px;
+  .hero-stage-bottom {
+    padding: 12px 16px 24px;
+    gap: 16px;
   }
 
   .hero-stage-title {
-    font-size: clamp(2.15rem, 9.6vw, 3.1rem);
-    overflow-wrap: break-word;
+    font-size: clamp(1.95rem, 8.6vw, 2.75rem);
   }
 
   .hero-stage-sub {
-    margin-top: 14px;
-    font-size: 0.92rem;
-  }
-
-  .hero-stage-eyebrow {
-    font-size: 0.62rem;
-  }
-
-  .hero-stage-actions {
-    gap: 12px;
-    margin-top: 22px;
+    font-size: 0.88rem;
   }
 
   .hero-stage-actions .btn {
-    flex: 1 1 100%;
+    padding: 12px 20px;
+    font-size: 0.86rem;
   }
 
   .btn {
     white-space: normal;
     max-width: 100%;
-  }
-
-  .hero-stage-pill {
-    font-size: 0.6rem;
-    padding: 6px 12px;
-  }
-
-  .hero-stage-hint {
-    display: none;
-  }
-
-  .hero-stage-arrow {
-    width: 38px;
-    height: 38px;
   }
 
   .value-track {

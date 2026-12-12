@@ -764,11 +764,11 @@ export default function BloomGallery3D({
       const portraitBoost = aspect < 1 ? Math.min(1, 1 - aspect) : 0;
 
       camera.aspect = aspect;
-      camera.fov = 52 + portraitBoost * 24;
+      camera.fov = w <= 760 ? 50 + portraitBoost * 14 : 52 + portraitBoost * 20;
       camera.updateProjectionMatrix();
 
-      // Nudge look-at slightly downward on portrait screens so framed pieces sit cleanly above the bottom copy.
-      baseLookAt.y = -0.06 - portraitBoost * 0.68;
+      // Center framed artworks vertically inside the dedicated mobile stage height.
+      baseLookAt.y = w <= 760 ? 0.26 : -0.06 - portraitBoost * 0.2;
 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
       renderer.setSize(w, h);
